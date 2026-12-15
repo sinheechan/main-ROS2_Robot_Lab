@@ -30,10 +30,7 @@ class ImagePublisher(Node):                 # Node를 상속받아야 ROS2 노�
         self.loop = bool(self.get_parameter('loop').value)
 
         # ── 사진 파일 목록 만들기 ──
-        # 폴더가 없으면 바로 알려주고 종료 (조용히 아무것도 안 하는 것보다 원인 찾기 쉬움)
-        if not os.path.isdir(image_dir):
-            raise FileNotFoundError(f'사진 폴더가 없음: {image_dir}')
-
+        # 폴더가 없으면 os.listdir가 경로를 담은 FileNotFoundError를 냄
         exts = ('.jpg', '.jpeg', '.png')
         # sorted: 항상 같은 순서로 보내야 결과를 비교하기 쉬움
         self.files = sorted(

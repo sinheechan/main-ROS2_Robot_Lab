@@ -354,10 +354,7 @@ class ImagePublisher(Node):                 # Node를 상속받아야 ROS2 노�
         self.loop = bool(self.get_parameter('loop').value)
 
         # ── 사진 파일 목록 만들기 ──
-        # 폴더가 없으면 바로 알려주고 종료 (조용히 아무것도 안 하는 것보다 원인 찾기 쉬움)
-        if not os.path.isdir(image_dir):
-            raise FileNotFoundError(f'사진 폴더가 없음: {image_dir}')
-
+        # 폴더가 없으면 os.listdir가 경로를 담은 FileNotFoundError를 냄
         exts = ('.jpg', '.jpeg', '.png')
         # sorted: 항상 같은 순서로 보내야 결과를 비교하기 쉬움
         self.files = sorted(
@@ -864,7 +861,7 @@ rqt_graph
 |------|------|------|
 | `Package 'coco_yolo_lab' not found` | 빌드 후 source 안 함 | `source ~/robot_ws/install/setup.bash` |
 | `ModuleNotFoundError: ultralytics` | pip 설치 위치를 시스템 파이썬이 못 찾음 | 3-2의 `--user` 설치 다시 |
-| `사진 폴더가 없음` / `모델 파일이 없음` | 경로 오타 또는 다운로드 누락 | `ls ~/datasets/coco/sample`, `ls ~/datasets/models` |
+| `FileNotFoundError: ...sample` / `모델 파일이 없음` | 경로 오타 또는 다운로드 누락 | `ls ~/datasets/coco/sample`, `ls ~/datasets/models` |
 | 감지가 너무 느림 | CPU 추론 | fps를 0.5로 낮춤 |
 | 런치에서 파라미터가 안 먹음 | 런치 `name=`과 yaml 최상위 이름 불일치 | 두 이름을 똑같이 |
 | 새로 만든 런치·yaml·py 파일을 못 찾음 | 파일 추가 후 재빌드 안 함 | `colcon build` 다시 |
