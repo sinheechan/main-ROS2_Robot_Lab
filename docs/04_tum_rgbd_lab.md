@@ -31,7 +31,7 @@ rgbd_publisher ──/camera/color/image_raw──▶ yolo_detector ──/detec
 
 ```
 ~/                                         (= \\wsl.localhost\Ubuntu\home\gmlck)
-├── setup_tum_lab.sh                       ← 설치 스크립트 (여기에 복사해서 실행)
+├── main-ROS2_Robot_Lab/                   ← 이 저장소 (git clone)
 ├── datasets/
 │   ├── models/yolo11n.pt                  ← COCO 실습에서 받아둔 모델 (재사용)
 │   └── tum/
@@ -66,27 +66,19 @@ rgbd_publisher ──/camera/color/image_raw──▶ yolo_detector ──/detec
 
 ## 2. 설치 스크립트 실행
 
-### 2-1. 스크립트를 WSL 홈으로 복사
-- 받은 `setup_tum_lab.sh`를 Windows 탐색기 주소창에 `\\wsl.localhost\Ubuntu\home\gmlck`를 입력해서 연 폴더로 끌어다 놓기
-
-### 2-2. 실행
 ```bash
-# [무엇] 홈 폴더로 이동
-cd ~
+# [무엇] 저장소 받기 (이미 있으면 git -C ~/main-ROS2_Robot_Lab pull)
+git clone https://github.com/sinheechan/main-ROS2_Robot_Lab.git ~/main-ROS2_Robot_Lab
 
-# [무엇] Windows에서 복사한 파일의 줄바꿈(CRLF)이 섞였을 경우를 대비해 리눅스 형식으로 정리
-# [왜]   CRLF가 섞이면 "$'\r': command not found" 에러가 남
-sed -i 's/\r$//' setup_tum_lab.sh
-
-# [무엇] 스크립트 실행 → 데이터셋 다운로드(약 0.54GB) + 패키지 생성
-# [왜]   폴더 15개, 파일 12개를 손으로 만들다 생기는 위치 실수를 막기 위해 자동화
-bash setup_tum_lab.sh
-# [확인] 마지막에 "=== 완료 ===" 와 파일 목록 12개가 나오면 성공
+# [무엇] 데이터셋 다운로드(약 0.54GB)·검증·압축 해제 + 패키지를 ~/robot_ws/src 로 복사
+# [왜]   폴더·파일을 손으로 옮기다 생기는 위치 실수를 막기 위해 자동화
+bash ~/main-ROS2_Robot_Lab/scripts/setup_tum_lab.sh
+# [확인] 마지막에 "완료 → cd ~/robot_ws && colcon build ..." 가 나오면 성공
 ```
 **스크립트가 하는 일**
-1. `~/robot_ws/src`, `~/datasets/models/yolo11n.pt`가 있는지 점검
-2. TUM 데이터셋 다운로드 → 압축 해제 → tgz 삭제 (이미 있으면 건너뜀)
-3. `tum_yolo_lab` 패키지를 생성하고, 같은 이름의 패키지가 이미 있으면 `_bak_날짜` 이름으로 백업
+1. `~/datasets/models/yolo11n.pt`가 있는지 점검
+2. TUM 데이터셋 다운로드 → gzip 형식인지 검증 → 압축 해제 → tgz 삭제 (이미 있으면 건너뜀)
+3. 저장소의 `src/tum_yolo_lab`을 `~/robot_ws/src`로 복사 (같은 이름이 있으면 `_bak_날짜`로 백업)
 
 ### 2-3. 결과 확인
 ```bash
@@ -210,7 +202,7 @@ rqt_graph                              # 노드-토픽 연결 그림
 
 | 증상 | 원인 | 해결 |
 |------|------|------|
-| `$'\r': command not found` | Windows 줄바꿈(CRLF) | `sed -i 's/\r$//' setup_tum_lab.sh` 후 재실행 |
+| `[에러] 받은 파일이 tgz가 아님` | 서버가 파일 대신 웹페이지를 돌려줌 | 브라우저로 직접 받기 (아래 줄) |
 | wget 다운로드 실패 | 주소 변경 또는 네트워크 | 브라우저에서 TUM 다운로드 페이지의 fr3/walking_xyz tgz를 받아 `~/datasets/tum`에 두고 `tar -xzf 파일명.tgz` |
 | `No such file or directory: .../rgb.txt` | 압축 해제 위치가 다름 | `ls ~/datasets/tum`으로 폴더 이름 확인 → params.yaml `dataset_dir` 수정 |
 | `모델 파일이 없음` | yolo11n.pt 없음 | COCO 가이드 5단계로 다운로드 |
@@ -219,7 +211,7 @@ rqt_graph                              # 노드-토픽 연결 그림
 | 계속 '안전정지' | yolo_detector가 죽었거나 아직 모델 로딩 중 | yolo_detector 로그 확인 |
 
 ## 8. 체크리스트
-- [ ] `bash setup_tum_lab.sh` → "=== 완료 ===" 출력
+- [ ] `bash ~/main-ROS2_Robot_Lab/scripts/setup_tum_lab.sh` → "완료" 출력
 - [ ] `colcon build` → Summary: 1 package finished
 - [ ] `ros2 topic hz /camera/color/image_raw` ≈ 30
 - [ ] 런치 실행 시 전진 / 감속 / 정지 로그가 바뀜

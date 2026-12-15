@@ -15,7 +15,7 @@ YOLO 인식 결과로 로봇 속도 명령(`/cmd_vel`)을 내는 **감지 → �
   - [`rgbd_publisher.py`](src/tum_yolo_lab/tum_yolo_lab/rgbd_publisher.py): 촬영 시각 기준 실시간 재생
   - [`yolo_detector.py`](src/tum_yolo_lab/tum_yolo_lab/yolo_detector.py): YOLO 추론
   - [`decision_node.py`](src/tum_yolo_lab/tum_yolo_lab/decision_node.py): 거리 기반 전진/감속/정지 + 안전 정지
-- **설치 스크립트**: [`scripts/setup_tum_lab.sh`](scripts/setup_tum_lab.sh) (데이터 다운로드 + 패키지 생성)
+- **설치 스크립트**: [`scripts/setup_tum_lab.sh`](scripts/setup_tum_lab.sh) (데이터 다운로드·검증 + 패키지를 워크스페이스로 복사)
 - **가이드**: [`docs/04_tum_rgbd_lab.md`](docs/04_tum_rgbd_lab.md)
 
 ```
@@ -47,7 +47,7 @@ cp -r ~/main-ROS2_Robot_Lab/src/* ~/robot_ws/src/
 # 2) pip 라이브러리 (torch CPU는 requirements.txt 주석 참고)
 pip3 install --user --break-system-packages -r ~/main-ROS2_Robot_Lab/requirements.txt
 
-# 3) 데이터 준비: COCO는 docs/03 4장, TUM은 scripts/setup_tum_lab.sh 또는 docs/04 참고
+# 3) 데이터 준비: COCO는 docs/03 4장, TUM은 bash ~/main-ROS2_Robot_Lab/scripts/setup_tum_lab.sh
 
 # 4) 빌드·실행
 cd ~/robot_ws
