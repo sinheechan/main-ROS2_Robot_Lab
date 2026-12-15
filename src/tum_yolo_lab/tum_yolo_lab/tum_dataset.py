@@ -48,10 +48,6 @@ def associate(rgb_list, depth_list, max_diff=0.02):
 
 
 def load_sequence(dataset_dir, max_diff=0.02):
-    """데이터셋 폴더 → 짝지어진 프레임 목록"""
-    rgb_txt = os.path.join(dataset_dir, 'rgb.txt')
-    depth_txt = os.path.join(dataset_dir, 'depth.txt')
-    for p in (rgb_txt, depth_txt):
-        if not os.path.isfile(p):
-            raise FileNotFoundError(f'파일이 없음: {p}')
-    return associate(read_file_list(rgb_txt), read_file_list(depth_txt), max_diff)
+    """데이터셋 폴더 → 짝지어진 프레임 목록 (파일이 없으면 open이 경로를 담은 FileNotFoundError를 냄)"""
+    return associate(read_file_list(os.path.join(dataset_dir, 'rgb.txt')),
+                     read_file_list(os.path.join(dataset_dir, 'depth.txt')), max_diff)

@@ -212,7 +212,7 @@ rqt_graph                              # 노드-토픽 연결 그림
 |------|------|------|
 | `$'\r': command not found` | Windows 줄바꿈(CRLF) | `sed -i 's/\r$//' setup_tum_lab.sh` 후 재실행 |
 | wget 다운로드 실패 | 주소 변경 또는 네트워크 | 브라우저에서 TUM 다운로드 페이지의 fr3/walking_xyz tgz를 받아 `~/datasets/tum`에 두고 `tar -xzf 파일명.tgz` |
-| `파일이 없음: .../rgb.txt` | 압축 해제 위치가 다름 | `ls ~/datasets/tum`으로 폴더 이름 확인 → params.yaml `dataset_dir` 수정 |
+| `No such file or directory: .../rgb.txt` | 압축 해제 위치가 다름 | `ls ~/datasets/tum`으로 폴더 이름 확인 → params.yaml `dataset_dir` 수정 |
 | `모델 파일이 없음` | yolo11n.pt 없음 | COCO 가이드 5단계로 다운로드 |
 | `/detections`가 너무 느림 | CPU 추론 | `rate: 0.5`로 낮추거나 `conf`를 높임 |
 | 계속 '감속 ← 거리 측정 실패' | 박스 영역 깊이가 전부 0 | 사람이 너무 가깝거나 멀면 센서가 거리를 못 잼. 정상 동작 |
