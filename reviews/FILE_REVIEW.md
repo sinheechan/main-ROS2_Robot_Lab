@@ -38,7 +38,7 @@ main-ROS2_Robot_Lab/
 ├── requirements.txt           pip 설치 목록
 ├── docs/                      학습 문서 5개 + 관계도 이미지 3장
 ├── reviews/                   코드·프로젝트·파일 리뷰
-├── scripts/setup_tum_lab.sh   TUM 데이터셋 + 패키지 자동 생성
+├── scripts/setup_tum_lab.sh   TUM 데이터셋 다운로드 + 패키지 복사
 └── src/
     ├── tum_yolo_lab/          ← 이번 리뷰의 주 대상
     └── coco_yolo_lab/         ← 이전 단계
@@ -66,7 +66,7 @@ main-ROS2_Robot_Lab/
 
 | 파일 | 역할 | 상태 | 메모 |
 |------|------|------|------|
-| [`scripts/setup_tum_lab.sh`](../scripts/setup_tum_lab.sh) | 데이터셋 다운로드·압축 해제 + `tum_yolo_lab` 생성 | 🟡 | 생성 결과가 `src/tum_yolo_lab`과 같은 것을 diff로 확인. 다운로드 파일 검증 없음 |
+| [`scripts/setup_tum_lab.sh`](../scripts/setup_tum_lab.sh) | 데이터셋 다운로드·gzip 검증·압축 해제 + `src/tum_yolo_lab` 복사 | ✅ | 35줄. 가짜 홈 폴더에서 복사 결과가 `src/tum_yolo_lab`과 같고, 재실행 시 백업되는 것 확인 |
 | [`docs/04_tum_rgbd_lab.md`](../docs/04_tum_rgbd_lab.md) | TUM 실습 가이드 (구조, 실행, 코드 설명, 실험, 문제 해결) | 📝 | |
 | [`docs/01_setup_guide.md`](../docs/01_setup_guide.md) | Ubuntu 기본 설정부터 ROS2·VS Code까지 | 📝 | |
 | [`docs/02_ros2_concepts.md`](../docs/02_ros2_concepts.md) | ROS2 구성 단위별 역할 | 📝 | |

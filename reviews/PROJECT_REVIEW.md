@@ -63,14 +63,14 @@ rgbd_publisher ──/camera/color/image_raw──▶ yolo_detector ──/detec
 | [`tum_dataset.py`](../src/tum_yolo_lab/tum_yolo_lab/tum_dataset.py) | 컬러-깊이 사진을 0.02초 이내끼리 짝지음 |
 | [`image_utils.py`](../src/tum_yolo_lab/tum_yolo_lab/image_utils.py) | cv_bridge 대체 변환 함수 |
 | [`params.yaml`](../src/tum_yolo_lab/config/params.yaml) · [`launch`](../src/tum_yolo_lab/launch/tum_yolo.launch.py) | 설정값, 한 번에 실행 |
-| [`setup_tum_lab.sh`](../scripts/setup_tum_lab.sh) | 데이터 다운로드 + 패키지 생성 |
+| [`setup_tum_lab.sh`](../scripts/setup_tum_lab.sh) | 데이터 다운로드·검증 + 패키지 복사 |
 | [`docs/04_tum_rgbd_lab.md`](../docs/04_tum_rgbd_lab.md) | 실습 가이드 |
 
 ### 3-3. 검증 상태
 | 항목 | 상태 |
 |------|------|
 | 컬러-깊이 짝짓기, 영상 변환, 거리 계산 함수 | 가짜 데이터로 단위 확인 완료 |
-| 설치 스크립트 | 생성 결과가 `src/tum_yolo_lab`과 같은 것을 diff로 확인 |
+| 설치 스크립트 | 복사 결과가 `src/tum_yolo_lab`과 같은 것, HTML 파일을 gzip 검사가 거르는 것 확인 |
 | ROS2에서 3개 노드 전체 실행 | **확인 전**: 실행 후 `ros2 topic hz`, `/cmd_vel` 변화로 확인 예정 |
 
 ### 3-4. 코드 리뷰에서 나온 핵심 과제
