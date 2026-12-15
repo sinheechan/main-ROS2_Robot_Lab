@@ -1,0 +1,16 @@
+# 형식: 노드이름 → ros__parameters (밑줄 2개) → 파라미터: 값
+image_publisher:
+  ros__parameters:
+    image_dir: "~/datasets/coco/sample"   # 코드에서 expanduser로 ~ 를 풀어줌
+    fps: 1.0                              # CPU 추론 속도를 고려해 1장/초
+    loop: true
+
+yolo_detector:
+  ros__parameters:
+    model_path: "~/datasets/models/yolo11n.pt"
+    conf: 0.5
+
+decision_node:
+  ros__parameters:
+    target_class: "person"
+    forward_speed: 0.2

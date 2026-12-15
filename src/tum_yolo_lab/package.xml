@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <!-- 패키지 이름·버전·설명·담당자·라이선스 -->
+  <name>tum_yolo_lab</name>
+  <version>0.0.1</version>
+  <description>TUM RGB-D (fr3/walking_xyz) 연속 영상으로 하는 ROS2 감지-판단-행동 실습</description>
+  <maintainer email="gmlck@todo.todo">gmlck</maintainer>
+  <license>Apache-2.0</license>
+
+  <!-- 이 패키지가 쓰는 ROS2 패키지 (다른 PC에서 무엇을 깔아야 하는지 알려줌) -->
+  <depend>rclpy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

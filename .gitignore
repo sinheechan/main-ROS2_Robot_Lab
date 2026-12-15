@@ -1,0 +1,15 @@
+# colcon 빌드 결과 (각자 PC에서 다시 생성)
+build/
+install/
+log/
+
+# 파이썬 캐시
+__pycache__/
+*.pyc
+
+# 데이터·모델 (용량이 커서 저장소에 안 올림, 가이드대로 각자 다운로드)
+datasets/
+*.pt
+*.tgz
+*.zip
+runs/

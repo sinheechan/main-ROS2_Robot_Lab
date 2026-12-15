@@ -1,0 +1,5 @@
+# pip 설치 목록 (ROS2 패키지는 apt로 설치: docs/01_setup_guide.md 참고)
+# 설치: pip3 install --user --break-system-packages -r requirements.txt
+# torch CPU 버전은 먼저 따로 설치: pip3 install --user --break-system-packages torch torchvision --index-url https://download.pytorch.org/whl/cpu
+ultralytics
+opencv-python<5   # 5.x는 ROS2 cv_bridge와 충돌 (KeyError: 16)

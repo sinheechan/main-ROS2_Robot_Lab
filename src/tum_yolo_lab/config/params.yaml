@@ -1,0 +1,22 @@
+# 형식: 노드이름 → ros__parameters (밑줄 2개) → 파라미터: 값
+rgbd_publisher:
+  ros__parameters:
+    dataset_dir: "~/datasets/tum/rgbd_dataset_freiburg3_walking_xyz"
+    rate: 1.0            # 재생 속도 (1.0 = 실제 촬영 속도 30Hz, 0.5 = 절반 속도)
+    loop: true           # 끝나면 처음부터 반복
+    max_time_diff: 0.02  # 컬러-깊이 사진을 짝지을 때 허용하는 시간 차 (초)
+
+yolo_detector:
+  ros__parameters:
+    model_path: "~/datasets/models/yolo11n.pt"
+    conf: 0.5
+
+decision_node:
+  ros__parameters:
+    target_class: "person"
+    stop_distance: 1.5    # 이보다 가까우면 정지 (m)
+    slow_distance: 2.5    # 이보다 가까우면 감속 (m)
+    forward_speed: 0.3    # 평소 속도 (m/s)
+    slow_speed: 0.1       # 감속 속도 (m/s)
+    depth_scale: 5000.0   # TUM 깊이 값 5000 = 1m
+    timeout: 1.0          # 감지 결과가 이 시간(초) 동안 안 오면 안전 정지
