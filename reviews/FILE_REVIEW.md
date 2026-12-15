@@ -1,87 +1,103 @@
-# 파일 리뷰
+# 파일 리뷰: TUM RGB-D 실습 중심
 
-> 저장소의 모든 파일에 대해 역할, 상태, 확인할 점을 정리
-> 상태: ✅ 검증 완료 / 🟡 동작하지만 개선 여지 / 📝 문서
+> 저장소 파일마다 역할, 상태, 확인할 점을 정리 (파일 이름을 누르면 해당 파일로 이동)
+> 상태: ✅ 검증 완료 / 🟡 동작하지만 개선 여지 또는 실행 확인 전 / 📝 문서
 
 ---
 
-## 1. 전체 구조
+## 0. 데이터셋 (저장소 밖, 스크립트로 다운로드)
+
+| 항목 | 내용 |
+|------|------|
+| 이름 | TUM RGB-D `freiburg3_walking_xyz` |
+| 소개 | https://cvg.cit.tum.de/data/datasets/rgbd-dataset |
+| 다운로드 | https://cvg.cit.tum.de/data/datasets/rgbd-dataset/download (fr3/walking_xyz 줄의 tgz, 0.54GB) |
+| 직접 주소 | https://cvg.cit.tum.de/rgbd/dataset/freiburg3/rgbd_dataset_freiburg3_walking_xyz.tgz |
+| 파일 형식 | https://cvg.cit.tum.de/data/datasets/rgbd-dataset/file_formats |
+| 저장 위치 | `~/datasets/tum/rgbd_dataset_freiburg3_walking_xyz/` |
+| 라이선스 | CC BY 4.0 |
+
+압축을 풀면 생기는 파일 (이번 실습에서 쓰는 것 ✔)
+
+| 파일 | 내용 | 사용 |
+|------|------|------|
+| `rgb/*.png` | 컬러 영상 640x480, 파일 이름 = 촬영 시각 | ✔ |
+| `depth/*.png` | 깊이 영상 16비트, 값 5000 = 1m | ✔ |
+| `rgb.txt`, `depth.txt` | 시각 + 파일 경로 목록 | ✔ |
+| `accelerometer.txt` | 가속도 센서 값 | 다음 단계 |
+| `groundtruth.txt` | 카메라의 실제 이동 경로 (정답) | 다음 단계 (`/odom`) |
+
+---
+
+## 1. 저장소 구조
 
 ```
 main-ROS2_Robot_Lab/
-├── README.md                  저장소 안내
+├── README.md
 ├── .gitignore                 빌드 결과·데이터·모델 제외
 ├── requirements.txt           pip 설치 목록
-├── docs/                      학습 문서 5개 + 관계도 이미지 3개
+├── docs/                      학습 문서 5개 + 관계도 이미지 3장
 ├── reviews/                   코드·프로젝트·파일 리뷰
 ├── scripts/setup_tum_lab.sh   TUM 데이터셋 + 패키지 자동 생성
-└── src/                       ROS2 패키지 2개 (~/robot_ws/src 에 넣어 빌드)
-    ├── coco_yolo_lab/
-    └── tum_yolo_lab/
+└── src/
+    ├── tum_yolo_lab/          ← 이번 리뷰의 주 대상
+    └── coco_yolo_lab/         ← 이전 단계
 ```
 
-**저장소 밖에 두는 것 (`.gitignore`)**: `build/ install/ log/`(빌드할 때마다 새로 생김), `datasets/`, `*.pt`(용량이 크고 공개 데이터라 각자 다운로드)
+---
+
+## 2. src/tum_yolo_lab (주 대상)
+
+| 파일 | 역할 | 상태 | 메모 |
+|------|------|------|------|
+| [`package.xml`](../src/tum_yolo_lab/package.xml) | 이름·의존성 (cv_bridge 없음) | ✅ | Apache-2.0 |
+| [`setup.py`](../src/tum_yolo_lab/setup.py) | 실행 파일 3개 등록, launch·config 설치 | ✅ | |
+| [`setup.cfg`](../src/tum_yolo_lab/setup.cfg) | 실행 파일 설치 위치 | ✅ | |
+| [`resource/tum_yolo_lab`](../src/tum_yolo_lab/resource/tum_yolo_lab) | 패키지 표식 (빈 파일) | ✅ | 지우면 `ros2 run`이 못 찾음 |
+| [`config/params.yaml`](../src/tum_yolo_lab/config/params.yaml) | 데이터 경로, 재생 속도, 거리 기준, 속도, timeout | ✅ | |
+| [`launch/tum_yolo.launch.py`](../src/tum_yolo_lab/launch/tum_yolo.launch.py) | 노드 3개 실행 (받는 쪽부터) | ✅ | |
+| [`tum_yolo_lab/tum_dataset.py`](../src/tum_yolo_lab/tum_yolo_lab/tum_dataset.py) | rgb.txt·depth.txt 읽기, 컬러-깊이 짝짓기 | ✅ | 가짜 데이터로 짝짓기·시간 차 제외 확인 |
+| [`tum_yolo_lab/image_utils.py`](../src/tum_yolo_lab/tum_yolo_lab/image_utils.py) | 배열 ↔ Image 메시지 (bgr8, 16UC1) | ✅ | 변환 후 되돌렸을 때 원본과 일치 확인 |
+| [`tum_yolo_lab/rgbd_publisher.py`](../src/tum_yolo_lab/tum_yolo_lab/rgbd_publisher.py) | 촬영 시각 기준 실시간 재생 → 컬러·깊이 토픽 | 🟡 | ROS2 전체 실행 확인 전 |
+| [`tum_yolo_lab/yolo_detector.py`](../src/tum_yolo_lab/tum_yolo_lab/yolo_detector.py) | YOLO 추론, 결과에 촬영 시각 포함 | 🟡 | ROS2 전체 실행 확인 전, JSON 메시지 |
+| [`tum_yolo_lab/decision_node.py`](../src/tum_yolo_lab/tum_yolo_lab/decision_node.py) | 거리 기반 전진/감속/정지 + watchdog | 🟡 | `distance_in_box` 확인 완료. **이번에 수정**: `reload_params()`. 깊이-감지 시간 어긋남 가능 |
+
+## 3. scripts/ · docs/
+
+| 파일 | 역할 | 상태 | 메모 |
+|------|------|------|------|
+| [`scripts/setup_tum_lab.sh`](../scripts/setup_tum_lab.sh) | 데이터셋 다운로드·압축 해제 + `tum_yolo_lab` 생성 | 🟡 | 생성 결과가 `src/tum_yolo_lab`과 같은 것을 diff로 확인. 다운로드 파일 검증 없음 |
+| [`docs/04_tum_rgbd_lab.md`](../docs/04_tum_rgbd_lab.md) | TUM 실습 가이드 (구조, 실행, 코드 설명, 실험, 문제 해결) | 📝 | |
+| [`docs/01_setup_guide.md`](../docs/01_setup_guide.md) | Ubuntu 기본 설정부터 ROS2·VS Code까지 | 📝 | |
+| [`docs/02_ros2_concepts.md`](../docs/02_ros2_concepts.md) | ROS2 구성 단위별 역할 | 📝 | |
+| [`docs/03_coco_yolo_lab.md`](../docs/03_coco_yolo_lab.md) | COCO 실습 교본 | ✅ | 끝까지 실행 확인 (2026-12-15) |
+| [`docs/05_command_log_review.md`](../docs/05_command_log_review.md) | 실제 친 명령 주석 기록 | 📝 | |
+| [`docs/images/`](../docs/images) | 관계도 3장 | 📝 | |
+
+## 4. src/coco_yolo_lab (이전 단계)
+
+| 파일 | 역할 | 상태 | 메모 |
+|------|------|------|------|
+| [`package.xml`](../src/coco_yolo_lab/package.xml) | 의존성에 cv_bridge 포함 | ✅ | |
+| [`setup.py`](../src/coco_yolo_lab/setup.py) | 실행 파일 3개 등록 | ✅ | 실제 겪은 "안쪽 폴더에 setup.py" 실수를 반영한 전체본 |
+| [`config/params.yaml`](../src/coco_yolo_lab/config/params.yaml) | 사진 경로, fps, 모델, 판단 대상 | ✅ | |
+| [`launch/coco_yolo.launch.py`](../src/coco_yolo_lab/launch/coco_yolo.launch.py) | 노드 3개 실행 | ✅ | |
+| [`coco_yolo_lab/image_publisher.py`](../src/coco_yolo_lab/coco_yolo_lab/image_publisher.py) | 사진 폴더 → `/image_raw` | 🟡 | cv_bridge 의존, 매 프레임 로그 |
+| [`coco_yolo_lab/yolo_detector.py`](../src/coco_yolo_lab/coco_yolo_lab/yolo_detector.py) | YOLO 추론 | 🟡 | cv_bridge 의존 |
+| [`coco_yolo_lab/decision_node.py`](../src/coco_yolo_lab/coco_yolo_lab/decision_node.py) | 사람 있으면 정지 | ✅ | **이번에 수정**: 파라미터 다시 읽기 |
+
+## 5. 루트 파일
+
+| 파일 | 역할 | 상태 | 메모 |
+|------|------|------|------|
+| [`README.md`](../README.md) | 저장소 소개, 빠른 시작 | 📝 | |
+| [`.gitignore`](../.gitignore) | `build/ install/ log/`, `datasets/`, `*.pt`, `*.tgz` 제외 | ✅ | 데이터·모델은 용량이 커서 각자 다운로드 |
+| [`requirements.txt`](../requirements.txt) | ultralytics, `opencv-python<5` | 🟡 | 재현성을 높이려면 `pip freeze`로 전체 버전 고정 |
 
 ---
 
-## 2. 루트 파일
-
-| 파일 | 역할 | 상태 | 메모 |
-|------|------|------|------|
-| `README.md` | 저장소 소개, 빠른 시작, 문서 목록 | 📝 | |
-| `.gitignore` | 올리지 않을 파일 목록 | ✅ | colcon 결과물, 데이터, 모델 제외 |
-| `requirements.txt` | pip 패키지 | 🟡 | 버전을 `opencv-python<5`만 고정함. 재현성을 높이려면 `pip freeze` 결과로 전체 버전 고정 필요 |
-
-## 3. docs/
-
-| 파일 | 역할 | 상태 | 메모 |
-|------|------|------|------|
-| `01_setup_guide.md` | Ubuntu 기본 설정부터 ROS2·VS Code까지 10단계 설치 가이드 | 📝 | 실제 세팅한 순서와 에러를 반영 |
-| `02_ros2_concepts.md` | 노드·토픽·서비스·액션·파라미터·런치·DDS 역할 | 📝 | 회사 비유 + 핵심 명령 |
-| `03_coco_yolo_lab.md` | COCO 실습 교본 (0~18장) | ✅ | 끝까지 실행 확인 (2026-12-15). 파라미터 실시간 반영 수정분 포함 |
-| `04_tum_rgbd_lab.md` | TUM RGB-D 실습 가이드 | 🟡 | 코드는 가짜 데이터로 단위 테스트만 함. ROS2 전체 실행 확인은 아직 |
-| `05_command_log_review.md` | 실제로 친 명령을 하나씩 주석 단 기록 | 📝 | 0장에 입문용 설명 포함 |
-| `images/ros2_concepts_easy.png` | ROS2 쉽게 보기 관계도 | 📝 | 용어 제목 + 쉬운 설명 버전 |
-| `images/ros2_concepts_detail.png` | ROS2 구성 단위 상세 관계도 | 📝 | 토픽 이름·메시지 타입 포함 |
-| `images/robot_language_flow.png` | 로봇 구동 흐름과 언어별 역할 | 📝 | 센서 → 드라이버 → 판단 → 제어 → 모터 |
-
-## 4. scripts/
-
-| 파일 | 역할 | 상태 | 메모 |
-|------|------|------|------|
-| `setup_tum_lab.sh` | TUM 데이터셋 다운로드·압축 해제 + `tum_yolo_lab` 생성 | 🟡 | 가짜 홈 폴더에서 실행해 생성 파일이 `src/tum_yolo_lab`과 같은 것을 diff로 확인. 다운로드 파일 검증 없음 (코드 리뷰 5장) |
-
-## 5. src/coco_yolo_lab
-
-| 파일 | 역할 | 상태 | 메모 |
-|------|------|------|------|
-| `package.xml` | 이름·의존성(rclpy, sensor_msgs, std_msgs, geometry_msgs, cv_bridge) | ✅ | 라이선스 Apache-2.0 |
-| `setup.py` | 실행 파일 3개 등록, launch·config 설치 | ✅ | 실제 겪은 "안쪽 폴더에 setup.py" 실수를 반영한 전체본 |
-| `setup.cfg` | 실행 파일 설치 위치 | ✅ | 자동 생성 형식 |
-| `resource/coco_yolo_lab` | 패키지 표식 (빈 파일) | ✅ | 지우면 `ros2 run`이 패키지를 못 찾음 |
-| `config/params.yaml` | 사진 경로, fps, 모델, conf, 판단 대상, 속도 | ✅ | |
-| `launch/coco_yolo.launch.py` | 노드 3개 실행 (받는 쪽부터) | ✅ | |
-| `coco_yolo_lab/image_publisher.py` | 사진 폴더 → `/image_raw` | 🟡 | cv_bridge 의존, 매 프레임 로그 |
-| `coco_yolo_lab/yolo_detector.py` | YOLO 추론 → `/detections`, `/image_annotated` | 🟡 | cv_bridge 의존, JSON 문자열 메시지 |
-| `coco_yolo_lab/decision_node.py` | 사람 있으면 정지 → `/cmd_vel` | ✅ | **이번에 수정**: 파라미터를 콜백마다 다시 읽음. 안전장치는 없음 |
-
-## 6. src/tum_yolo_lab
-
-| 파일 | 역할 | 상태 | 메모 |
-|------|------|------|------|
-| `package.xml` | 이름·의존성 (cv_bridge 없음) | ✅ | |
-| `setup.py` | 실행 파일 3개 등록 | ✅ | |
-| `config/params.yaml` | 데이터 경로, 재생 속도, 거리 기준, 속도, timeout | ✅ | |
-| `launch/tum_yolo.launch.py` | 노드 3개 실행 | ✅ | |
-| `tum_yolo_lab/tum_dataset.py` | rgb.txt/depth.txt 읽기, 컬러-깊이 짝짓기 | ✅ | ROS 무관 순수 함수. 가짜 데이터로 짝짓기·시간 차 제외 동작 확인 |
-| `tum_yolo_lab/image_utils.py` | 배열 ↔ Image 메시지 (bgr8, 16UC1) | ✅ | 변환 후 되돌렸을 때 원본과 일치하는 것 확인 |
-| `tum_yolo_lab/rgbd_publisher.py` | 촬영 시각 기준 실시간 재생 → 컬러·깊이 토픽 | 🟡 | ROS2 실행 확인 전 |
-| `tum_yolo_lab/yolo_detector.py` | YOLO 추론, 결과에 stamp 포함 | 🟡 | ROS2 실행 확인 전 |
-| `tum_yolo_lab/decision_node.py` | 거리 기반 전진/감속/정지 + watchdog | 🟡 | `distance_in_box` 단위 확인 완료. 깊이-감지 시간 어긋남 가능 (코드 리뷰 4장). **이번에 수정**: `reload_params()` |
-
----
-
-## 7. 파일 정리 제안
-1. `image_utils.py`를 공용 패키지로 옮겨 COCO 패키지도 사용 (중복 제거, cv_bridge 제거)
-2. 각 패키지에 `test/` 폴더를 만들고 순수 함수 테스트 추가
-3. `docs/`의 실습 문서 속 코드와 `src/` 코드가 이중으로 관리되고 있음 → 문서에서는 핵심 부분만 보여주고 전체 코드는 `src/` 링크로 대체하면 수정할 곳이 한 군데로 줄어듦
+## 6. 파일 정리 제안
+1. `image_utils.py`를 공용 패키지로 옮겨 COCO도 사용 (중복·cv_bridge 제거)
+2. `tum_yolo_lab/test/`에 `tum_dataset`, `image_utils`, `distance_in_box` 테스트 추가
+3. 문서 속 전체 코드와 `src/` 코드가 이중 관리되고 있음 → 문서는 핵심 부분만 보여주고 전체 코드는 `src/` 링크로 대체
+4. `groundtruth.txt`를 읽어 `/odom`을 발행하는 노드 추가

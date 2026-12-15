@@ -2,6 +2,8 @@
 
 > 데이터: TUM RGB-D `fr3/walking_xyz`. 사무실에서 카메라 한 대로 약 29초간 30Hz로 연속 촬영한 영상이고, 두 사람이 걸어 다니며 컬러와 깊이(거리) 영상이 함께 들어 있음
 > 환경: WSL Ubuntu 26.04 + ROS2 Lyrical (COCO 실습을 끝낸 상태 기준)
+> 데이터셋 링크: [소개](https://cvg.cit.tum.de/data/datasets/rgbd-dataset) · [다운로드 페이지](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/download) · [파일 형식](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/file_formats) · [tgz 직접 받기](https://cvg.cit.tum.de/rgbd/dataset/freiburg3/rgbd_dataset_freiburg3_walking_xyz.tgz) (CC BY 4.0)
+> 코드: [`src/tum_yolo_lab`](../src/tum_yolo_lab) · 설치 스크립트: [`scripts/setup_tum_lab.sh`](../scripts/setup_tum_lab.sh)
 > 명령은 **한 줄씩** 붙여넣고 Enter
 
 ---
