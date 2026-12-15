@@ -38,11 +38,7 @@ class DecisionNode(Node):
         self.declare_parameter('depth_scale', 5000.0)
         self.declare_parameter('timeout', 1.0)
 
-        self.target = str(self.get_parameter('target_class').value)
-        self.stop_d = float(self.get_parameter('stop_distance').value)
-        self.slow_d = float(self.get_parameter('slow_distance').value)
-        self.fwd = float(self.get_parameter('forward_speed').value)
-        self.slow = float(self.get_parameter('slow_speed').value)
+        self.reload_params()
         self.scale = float(self.get_parameter('depth_scale').value)
         self.timeout = float(self.get_parameter('timeout').value)
 
@@ -61,8 +57,7 @@ class DecisionNode(Node):
             f'"{self.target}" 기준: {self.stop_d}m 이내 정지, {self.slow_d}m 이내 감속')
 
     def reload_params(self):
-        """파라미터를 다시 읽음
-        왜: __init__에서 한 번만 읽어두면 실행 중 ros2 param set 으로 바꿔도 반영이 안 됨"""
+        """판단 기준 파라미터 읽기 (감지 결과마다 호출 → 실행 중 ros2 param set 값 반영)"""
         self.target = str(self.get_parameter('target_class').value)
         self.stop_d = float(self.get_parameter('stop_distance').value)
         self.slow_d = float(self.get_parameter('slow_distance').value)
