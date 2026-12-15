@@ -64,16 +64,16 @@
 ### A-1. 워크스페이스로 이동
 ```bash
 cd ~/robot_ws
-# [무엇] 홈(~) 아래 robot_ws 폴더로 이동
-# [왜]   colcon build와 VS Code 열기는 워크스페이스 최상위에서 해야 함
+# 홈(~) 아래 robot_ws 폴더로 이동
+# colcon build와 VS Code 열기는 워크스페이스 최상위에서 해야 함
 # [확인] 프롬프트가 ~/robot_ws$ 로 바뀜
 ```
 
 ### A-2. VS Code 열기
 ```bash
 code .
-# [무엇] 현재 폴더(.)를 VS Code로 열기. WSL에서 치면 'WSL: Ubuntu'로 연결됨
-# [왜]   폴더 단위로 열어야 .vscode/ 설정(tasks.json 등)이 적용됨
+# 현재 폴더(.)를 VS Code로 열기. WSL에서 치면 'WSL: Ubuntu'로 연결됨
+# 폴더 단위로 열어야 .vscode/ 설정(tasks.json 등)이 적용됨
 # [확인] 왼쪽 아래 초록색 'WSL: Ubuntu' 표시
 ```
 
@@ -84,24 +84,24 @@ code .
 ### B-1. 패키지 목록 갱신
 ```bash
 sudo apt update
-# [무엇] 저장소에서 '설치 가능한 패키지 목록'만 새로 받음 (설치는 안 함)
-# [왜]   목록이 낡으면 최신 패키지를 못 찾거나 버전 충돌이 남
+# 저장소에서 '설치 가능한 패키지 목록'만 새로 받음 (설치는 안 함)
+# 목록이 낡으면 최신 패키지를 못 찾거나 버전 충돌이 남
 # [확인] 'Hit:' 또는 'Get:' 줄이 나오고 packages.ros.org/ros2 resolute가 Hit이면 ROS 저장소 정상
 ```
 
 ### B-2. 설치된 패키지 업그레이드
 ```bash
 sudo apt upgrade -y
-# [무엇] 이미 깔린 패키지를 새 버전으로 올림. -y = 확인 질문에 자동 yes
-# [왜]   ROS 설치 전에 시스템을 최신으로 맞춰 의존성 충돌을 줄임
+# 이미 깔린 패키지를 새 버전으로 올림. -y = 확인 질문에 자동 yes
+# ROS 설치 전에 시스템을 최신으로 맞춰 의존성 충돌을 줄임
 # [확인] 'Not Upgrading: 11'은 Ubuntu가 단계 배포 중이라 보류된 것, 에러 아님
 ```
 
 ### B-3. pip 설치 확인
 ```bash
 sudo apt-get install python3-pip
-# [무엇] 파이썬 패키지 관리자 pip 설치 (apt-get은 apt와 같은 역할의 옛 이름)
-# [왜]   파이썬 ROS 패키지에서 추가 라이브러리를 pip로 설치할 때 필요
+# 파이썬 패키지 관리자 pip 설치 (apt-get은 apt와 같은 역할의 옛 이름)
+# 파이썬 ROS 패키지에서 추가 라이브러리를 pip로 설치할 때 필요
 # [확인] 'already the newest version'이면 이미 설치됨, 추가 작업 없음
 ```
 
@@ -113,8 +113,8 @@ sudo apt-get install ros-humble-rqt ros-humble-rqt-common-plugins
 
 # 맞는 명령
 sudo apt-get install ros-lyrical-rqt ros-lyrical-rqt-common-plugins
-# [무엇] rqt(ROS 그래픽 도구)와 기본 플러그인 설치
-# [왜]   토픽 그래프, 메시지 확인, 그래프 그리기를 화면으로 볼 수 있음
+# rqt(ROS 그래픽 도구)와 기본 플러그인 설치
+# 토픽 그래프, 메시지 확인, 그래프 그리기를 화면으로 볼 수 있음
 # [주의] ros-<배포판>-* 패키지명은 배포판 이름(lyrical)과 반드시 일치해야 함
 # [주의] GUI라서 WSL에서 창이 뜨려면 Windows 11의 WSLg 필요 (확인 안 됨)
 ```
@@ -126,23 +126,23 @@ sudo apt-get install ros-lyrical-rqt ros-lyrical-rqt-common-plugins
 ### C-1. 현재 터미널에 ROS2 적용
 ```bash
 source /opt/ros/lyrical/setup.bash
-# [무엇] ROS2 경로·환경변수(PATH, ROS_DISTRO 등)를 현재 터미널에 불러옴
-# [왜]   설치만으로는 ros2 명령이 안 잡힘. 터미널마다 한 번 필요
+# ROS2 경로·환경변수(PATH, ROS_DISTRO 등)를 현재 터미널에 불러옴
+# 설치만으로는 ros2 명령이 안 잡힘. 터미널마다 한 번 필요
 # [확인] 에러 없이 조용히 끝나면 정상. printenv | grep ROS_DISTRO → ROS_DISTRO=lyrical
 ```
 
 ### C-2. 새 터미널에도 자동 적용
 ```bash
 echo "source /opt/ros/lyrical/setup.bash" >> ~/.bashrc
-# [무엇] 위 source 명령을 ~/.bashrc 맨 끝에 한 줄 추가 (>> 는 덧붙이기, > 는 덮어쓰기라 위험)
-# [왜]   .bashrc는 터미널 시작 때 자동 실행되므로 매번 source 안 쳐도 됨
+# 위 source 명령을 ~/.bashrc 맨 끝에 한 줄 추가 (>> 는 덧붙이기, > 는 덮어쓰기라 위험)
+# .bashrc는 터미널 시작 때 자동 실행되므로 매번 source 안 쳐도 됨
 # [주의] 여러 번 실행하면 같은 줄이 중복됨 → 확인: grep -n "ros" ~/.bashrc
 ```
 
 ```bash
 source ~/.bashrc
-# [무엇] 방금 수정한 .bashrc를 현재 터미널에 즉시 반영
-# [왜]   새 터미널을 열지 않고도 바로 적용 확인
+# 방금 수정한 .bashrc를 현재 터미널에 즉시 반영
+# 새 터미널을 열지 않고도 바로 적용 확인
 ```
 
 ---
@@ -153,21 +153,21 @@ source ~/.bashrc
 
 ```bash
 sudo apt install -y locales
-# [무엇] 로케일 도구 패키지 설치
-# [왜]   로케일 생성 명령(locale-gen)을 쓰기 위한 준비
+# 로케일 도구 패키지 설치
+# 로케일 생성 명령(locale-gen)을 쓰기 위한 준비
 ```
 ```bash
 sudo locale-gen en_US en_US.UTF-8
-# [무엇] en_US.UTF-8 언어/인코딩 데이터 생성
-# [왜]   경고의 원인: 이 파일이 시스템에 없었음. ROS2는 UTF-8을 전제로 함
+# en_US.UTF-8 언어/인코딩 데이터 생성
+# 경고의 원인: 이 파일이 시스템에 없었음. ROS2는 UTF-8을 전제로 함
 ```
 ```bash
 sudo update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
-# [무엇] 시스템 기본 로케일을 UTF-8로 지정 (재접속 후에도 유지)
+# 시스템 기본 로케일을 UTF-8로 지정 (재접속 후에도 유지)
 ```
 ```bash
 export LANG=en_US.UTF-8
-# [무엇] 지금 열린 터미널에만 즉시 적용 (위 설정은 새 세션부터 반영되므로)
+# 지금 열린 터미널에만 즉시 적용 (위 설정은 새 세션부터 반영되므로)
 # [확인] 터미널 새로 열었을 때 setlocale 경고가 안 나오면 해결
 ```
 
@@ -178,8 +178,8 @@ export LANG=en_US.UTF-8
 ### E-1. 설치 확인
 ```bash
 ros2
-# [무엇] ros2 명령 도움말 출력
-# [왜]   설치 + 환경 적용(C-1)이 모두 맞아야 도움말이 나옴
+# ros2 명령 도움말 출력
+# 설치 + 환경 적용(C-1)이 모두 맞아야 도움말이 나옴
 # [확인] Commands 목록(run, topic, node...)이 보이면 성공
 ```
 
@@ -187,28 +187,28 @@ ros2
 ```bash
 # 터미널 1: 끄지 말고 유지
 ros2 run demo_nodes_cpp talker
-# [무엇] demo_nodes_cpp 패키지의 talker 노드를 실행 → 'Hello World: N'을 /chatter 토픽으로 발행
-# [왜]   발행 쪽이 살아 있어야 노드·토픽이 목록에 나타남
+# demo_nodes_cpp 패키지의 talker 노드를 실행 → 'Hello World: N'을 /chatter 토픽으로 발행
+# 발행 쪽이 살아 있어야 노드·토픽이 목록에 나타남
 # [주의] Ctrl+C로 끄면 /talker 노드와 /chatter 토픽이 사라짐 (이전에 node list가 비었던 원인)
 ```
 ```bash
 # 터미널 2
 ros2 node list
-# [무엇] 지금 실행 중인 노드 목록. 확인: /talker
+# 지금 실행 중인 노드 목록. 확인: /talker
 ros2 topic list
-# [무엇] 현재 존재하는 토픽 목록. 확인: /chatter (기본 /parameter_events, /rosout은 항상 있음)
+# 현재 존재하는 토픽 목록. 확인: /chatter (기본 /parameter_events, /rosout은 항상 있음)
 ros2 topic echo /chatter
-# [무엇] /chatter에 흐르는 메시지를 화면에 출력
-# [왜]   발행된 데이터가 실제로 오가는지 눈으로 확인
+# /chatter에 흐르는 메시지를 화면에 출력
+# 발행된 데이터가 실제로 오가는지 눈으로 확인
 ros2 run demo_nodes_cpp listener
-# [무엇] 구독 노드 실행 → 'I heard: [Hello World: N]' 출력되면 통신 정상
+# 구독 노드 실행 → 'I heard: [Hello World: N]' 출력되면 통신 정상
 ```
 
 ### E-3. 노드 이름 바꿔서 실행
 ```bash
 ros2 run demo_nodes_cpp talker --ros-args -r __node:=my_talker
-# [무엇] 실행 시 노드 이름을 my_talker로 덮어씀 (-r = remap)
-# [왜]   같은 노드를 여러 개 띄울 때 이름 충돌 방지
+# 실행 시 노드 이름을 my_talker로 덮어씀 (-r = remap)
+# 같은 노드를 여러 개 띄울 때 이름 충돌 방지
 ```
 
 ---
@@ -228,9 +228,9 @@ robot_ws/
 ### F-2. 빌드 실행
 ```bash
 colcon build --symlink-install
-# [무엇] src 안의 패키지를 빌드하고 install/에 설치
+# src 안의 패키지를 빌드하고 install/에 설치
 #        --symlink-install: 복사 대신 링크 → 파이썬 코드 수정이 재빌드 없이 반영 (C++은 재빌드 필요)
-# [왜]   내가 만든 패키지를 ros2 run으로 실행하려면 빌드가 필요
+# 내가 만든 패키지를 ros2 run으로 실행하려면 빌드가 필요
 # [확인] 'Summary: 0 packages finished'는 src가 비어서 정상 (패키지 1개 추가하면 1로 바뀜)
 ```
 - VS Code에서 실행: `Ctrl+Shift+P` → `Tasks: Run Build Task`
@@ -245,8 +245,8 @@ colcon build --symlink-install
 
 ```bash
 source ~/robot_ws/install/setup.bash
-# [무엇] 내가 빌드한 패키지를 현재 터미널에 등록
-# [왜]   이걸 해야 내가 만든 패키지를 ros2 run으로 찾을 수 있음 (아직 .bashrc에는 안 넣음)
+# 내가 빌드한 패키지를 현재 터미널에 등록
+# 이걸 해야 내가 만든 패키지를 ros2 run으로 찾을 수 있음 (아직 .bashrc에는 안 넣음)
 ```
 
 ---

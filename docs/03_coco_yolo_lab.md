@@ -1,7 +1,7 @@
 # COCO + YOLO로 만드는 ROS2 첫 로봇 파이프라인 실습 교본 (최종)
 
 > 환경: WSL Ubuntu 26.04 (resolute) + ROS2 Lyrical + VS Code
-> 표기: `# [무엇]` 이 명령이 하는 일 / `# [왜]` 이 명령을 치는 이유 / `# [확인]` 성공 판별법
+> 표기: `# [확인]` 성공 판별법
 > 전제: 컴퓨터를 켜고 Ubuntu 터미널을 연 상태
 > 검증: 2026-12-15 실제 환경(Python 3.14)에서 끝까지 동작 확인. 중간에 난 에러와 해결은 16번에 정리
 
@@ -74,36 +74,36 @@
 **목적**: 이어서 할 작업이 전부 ROS2·Python·colcon에 의존하니까, 시작 전에 하나라도 빠졌는지 확인.
 
 ```bash
-# [무엇] Ubuntu 버전 확인
-# [왜]   ROS2 배포판은 Ubuntu 버전과 짝이 맞아야 함 (26.04 ↔ Lyrical)
+# Ubuntu 버전 확인
+# ROS2 배포판은 Ubuntu 버전과 짝이 맞아야 함 (26.04 ↔ Lyrical)
 lsb_release -a
 # [확인] Release: 26.04 / Codename: resolute
 ```
 ```bash
-# [무엇] ROS2 환경이 터미널에 적용됐는지 확인
-# [왜]   .bashrc에 source를 넣어뒀다면 터미널을 켜자마자 잡혀 있어야 함
+# ROS2 환경이 터미널에 적용됐는지 확인
+# .bashrc에 source를 넣어뒀다면 터미널을 켜자마자 잡혀 있어야 함
 printenv ROS_DISTRO
 # [확인] lyrical 이 출력되면 정상
 #        아무것도 안 나오면 → source /opt/ros/lyrical/setup.bash 실행 후 다시 확인
 ```
 ```bash
-# [무엇] ros2 명령이 실제로 동작하는지 확인
+# ros2 명령이 실제로 동작하는지 확인
 ros2 --help
 # [확인] Commands 목록(run, topic, node...)이 나오면 정상
 ```
 ```bash
-# [무엇] ROS2 설치·환경 문제를 자동 진단
-# [왜]   네트워크, 패키지 버전 등 눈에 안 보이는 문제를 미리 찾음
+# ROS2 설치·환경 문제를 자동 진단
+# 네트워크, 패키지 버전 등 눈에 안 보이는 문제를 미리 찾음
 ros2 doctor
 # [확인] 마지막에 "All N checks passed"류 메시지면 정상. 경고(WARNING)는 대부분 무시해도 됨
 ```
 ```bash
-# [무엇] 파이썬 버전과 빌드 도구 확인
+# 파이썬 버전과 빌드 도구 확인
 python3 --version          # [확인] Python 3.x 출력
 colcon version-check 2>/dev/null | head -3   # [확인] colcon 관련 출력이 나오면 설치됨
 ```
 ```bash
-# [무엇] 기존 워크스페이스가 있는지 확인
+# 기존 워크스페이스가 있는지 확인
 ls ~/robot_ws
 # [확인] build  install  log  src (그리고 .vscode는 숨김 폴더라 ls -a 로 보임)
 #        없으면 → mkdir -p ~/robot_ws/src 로 생성
@@ -115,15 +115,15 @@ ls ~/robot_ws
 
 ### 3-1. ROS2 쪽 부품 (apt)
 ```bash
-# [무엇] 패키지 목록 갱신
+# 패키지 목록 갱신
 sudo apt update
 
-# [무엇] 이번 실습에 필요한 ROS2 부품 설치
+# 이번 실습에 필요한 ROS2 부품 설치
 #   ros-lyrical-cv-bridge      : OpenCV 이미지 ↔ ROS2 이미지 메시지 변환기
 #   ros-lyrical-rqt-image-view : 토픽으로 흐르는 이미지를 화면에 띄우는 도구
 #   python3-opencv             : 사진 파일을 읽는 라이브러리
 #   unzip                      : COCO zip 파일 압축 해제
-# [왜] ROS2는 이미지를 자기 전용 형식(sensor_msgs/Image)으로 주고받아서,
+# ROS2는 이미지를 자기 전용 형식(sensor_msgs/Image)으로 주고받아서,
 #      OpenCV로 읽은 사진을 그 형식으로 바꿔주는 cv_bridge가 꼭 필요
 sudo apt install -y ros-lyrical-cv-bridge ros-lyrical-rqt-image-view python3-opencv unzip
 # [확인] 에러 없이 끝나면 정상. "Unable to locate package"면 배포판 이름(lyrical) 확인
@@ -131,29 +131,29 @@ sudo apt install -y ros-lyrical-cv-bridge ros-lyrical-rqt-image-view python3-ope
 
 ### 3-2. YOLO (pip)
 ```bash
-# [무엇] pip로 설치한 명령(yolo 등)을 터미널이 찾을 수 있게 경로 추가
-# [왜]   --user 로 설치한 프로그램은 ~/.local/bin 에 들어가는데, 기본 경로에 없을 수 있음
+# pip로 설치한 명령(yolo 등)을 터미널이 찾을 수 있게 경로 추가
+# --user 로 설치한 프로그램은 ~/.local/bin 에 들어가는데, 기본 경로에 없을 수 있음
 echo 'export PATH=$HOME/.local/bin:$PATH' >> ~/.bashrc
 source ~/.bashrc
 ```
 ```bash
-# [무엇] PyTorch CPU 버전 먼저 설치
+# PyTorch CPU 버전 먼저 설치
 #   --user                   : 시스템이 아니라 내 계정 폴더(~/.local)에 설치
 #   --break-system-packages  : Ubuntu 24.04 이후 시스템 파이썬에 pip 설치를 막는 보호장치를 해제
 #   --index-url .../cpu      : GPU용(수 GB) 대신 CPU용(가벼움) 버전을 받음
-# [왜] ROS2 노드는 시스템 파이썬(/usr/bin/python3)으로 실행돼서, 가상환경(venv)에 깔면
+# ROS2 노드는 시스템 파이썬(/usr/bin/python3)으로 실행돼서, 가상환경(venv)에 깔면
 #      ros2 run 이 라이브러리를 못 찾음. 그래서 내 계정 영역에 설치하는 방식을 씀
 #      WSL에 GPU 설정이 안 돼 있다는 가정이라 CPU 버전 사용
 pip3 install --user --break-system-packages torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ```
 ```bash
-# [무엇] YOLO 라이브러리(ultralytics) 설치
-# [왜]   사전학습된 YOLO 모델을 불러와 추론하는 가장 쉬운 라이브러리
+# YOLO 라이브러리(ultralytics) 설치
+# 사전학습된 YOLO 모델을 불러와 추론하는 가장 쉬운 라이브러리
 pip3 install --user --break-system-packages ultralytics
 ```
 ```bash
-# [무엇] pip로 같이 깔린 OpenCV를 4버전으로 고정
-# [왜]   ultralytics가 OpenCV 5.x를 깔면 ROS2의 cv_bridge가 사진 형식을 못 알아봐서
+# pip로 같이 깔린 OpenCV를 4버전으로 고정
+# ultralytics가 OpenCV 5.x를 깔면 ROS2의 cv_bridge가 사진 형식을 못 알아봐서
 #        노드 실행 시 'KeyError: 16' 에러가 남 (실제로 겪은 문제)
 pip3 install --user --break-system-packages "opencv-python<5"
 
@@ -162,8 +162,8 @@ python3 -c "import cv2; print(cv2.__file__, cv2.__version__)"
 ```
 - 4버전 설치가 실패하면 → 16번의 "cv_bridge 대체 방법" 사용
 ```bash
-# [무엇] 필요한 라이브러리가 전부 import 되는지 한 번에 확인
-# [왜]   pip 패키지가 시스템 numpy/OpenCV를 바꿔서 cv_bridge가 깨지는 경우가 있어 미리 점검
+# 필요한 라이브러리가 전부 import 되는지 한 번에 확인
+# pip 패키지가 시스템 numpy/OpenCV를 바꿔서 cv_bridge가 깨지는 경우가 있어 미리 점검
 python3 -c "import torch, ultralytics, cv2, numpy, cv_bridge; print('torch', torch.__version__, '| numpy', numpy.__version__, '| OK')"
 # [확인] 마지막에 OK 가 나오면 정상
 #        에러가 나면 → 맨 아래 '문제 해결' 표 참고
@@ -176,25 +176,25 @@ python3 -c "import torch, ultralytics, cv2, numpy, cv_bridge; print('torch', tor
 
 ### 4-1. 데이터 폴더 만들기
 ```bash
-# [무엇] 데이터·모델용 폴더를 한 번에 생성 (-p = 중간 폴더까지)
-# [왜]   코드(robot_ws)와 데이터를 분리해서 관리
+# 데이터·모델용 폴더를 한 번에 생성 (-p = 중간 폴더까지)
+# 코드(robot_ws)와 데이터를 분리해서 관리
 mkdir -p ~/datasets/coco ~/datasets/models
 
-# [무엇] COCO 폴더로 이동
+# COCO 폴더로 이동
 cd ~/datasets/coco
 ```
 
 ### 4-2. COCO val2017 다운로드
 ```bash
-# [무엇] 2017 Val images (약 1GB, 5,000장) 다운로드
-# [왜]   라벨이 있는 작은 검증 세트라 YOLO 테스트에 딱 맞음
+# 2017 Val images (약 1GB, 5,000장) 다운로드
+# 라벨이 있는 작은 검증 세트라 YOLO 테스트에 딱 맞음
 wget http://images.cocodataset.org/zips/val2017.zip
 
-# [무엇] 압축 해제 → val2017/ 폴더 생성
+# 압축 해제 → val2017/ 폴더 생성
 #   -q : 파일 목록을 화면에 다 찍지 않음 (5,000줄이 쏟아지는 것 방지)
 unzip -q val2017.zip
 
-# [무엇] 압축 파일 삭제 (용량 확보)
+# 압축 파일 삭제 (용량 확보)
 rm val2017.zip
 
 # [확인] 사진 개수 세기
@@ -210,10 +210,10 @@ rm annotations_trainval2017.zip
 
 ### 4-3. 실습용 샘플 50장 골라내기
 ```bash
-# [무엇] sample 폴더를 만들고 val2017 앞쪽 50장만 복사
+# sample 폴더를 만들고 val2017 앞쪽 50장만 복사
 #   ls ... | head -50        : 파일 목록 중 앞의 50개만
 #   xargs -I{} cp ...        : 그 50개를 하나씩 cp 명령에 넣어 복사
-# [왜] CPU로 YOLO를 돌리면 느려서, 처음엔 적은 장수로 빠르게 확인하는 게 좋음
+# CPU로 YOLO를 돌리면 느려서, 처음엔 적은 장수로 빠르게 확인하는 게 좋음
 mkdir -p ~/datasets/coco/sample
 ls ~/datasets/coco/val2017 | head -50 | xargs -I{} cp ~/datasets/coco/val2017/{} ~/datasets/coco/sample/
 
@@ -229,12 +229,12 @@ ls ~/datasets/coco/sample | wc -l
 **왜 먼저 하나**: 문제가 생겼을 때 "YOLO 문제인지 ROS2 문제인지" 헷갈리지 않으려고. **부품을 하나씩 확인하고 조립**하는 게 디버깅의 기본.
 
 ```bash
-# [무엇] 모델 폴더로 이동
+# 모델 폴더로 이동
 cd ~/datasets/models
 
-# [무엇] YOLO11 nano 모델 가중치 다운로드 (처음 한 번만, 수 MB)
+# YOLO11 nano 모델 가중치 다운로드 (처음 한 번만, 수 MB)
 #   n = nano : 가장 작고 빠른 모델 (CPU용으로 적합)
-# [왜] YOLO('파일명')을 처음 호출하면 현재 폴더에 가중치 파일을 자동으로 내려받음
+# YOLO('파일명')을 처음 호출하면 현재 폴더에 가중치 파일을 자동으로 내려받음
 python3 -c "from ultralytics import YOLO; YOLO('yolo11n.pt')"
 
 # [확인]
@@ -242,7 +242,7 @@ ls ~/datasets/models
 # → yolo11n.pt
 ```
 ```bash
-# [무엇] 사진 1장에 YOLO를 돌려서 결과 확인
+# 사진 1장에 YOLO를 돌려서 결과 확인
 #   000000000139.jpg : val2017의 첫 번째 사진 (거실에 사람·TV 등이 있음)
 yolo predict model=$HOME/datasets/models/yolo11n.pt source=$HOME/datasets/coco/sample/000000000139.jpg
 
@@ -258,11 +258,11 @@ yolo predict model=$HOME/datasets/models/yolo11n.pt source=$HOME/datasets/coco/s
 
 ### 6-1. 패키지 생성
 ```bash
-# [무엇] 워크스페이스의 src 폴더로 이동
-# [왜]   패키지는 반드시 src 안에 만들어야 colcon이 찾아서 빌드함
+# 워크스페이스의 src 폴더로 이동
+# 패키지는 반드시 src 안에 만들어야 colcon이 찾아서 빌드함
 cd ~/robot_ws/src
 
-# [무엇] 파이썬 패키지 뼈대 자동 생성
+# 파이썬 패키지 뼈대 자동 생성
 #   --build-type ament_python : 파이썬용 빌드 방식 (C++이면 ament_cmake)
 #   --dependencies ...        : 이 패키지가 쓰는 다른 ROS2 패키지를 package.xml에 자동 기록
 #       rclpy          : 파이썬으로 노드를 만드는 ROS2 라이브러리
@@ -280,7 +280,7 @@ ros2 pkg create coco_yolo_lab --build-type ament_python --dependencies rclpy sen
 
 ### 6-2. 생성된 파일 살펴보기
 ```bash
-# [무엇] 패키지 안의 파일 구조 보기
+# 패키지 안의 파일 구조 보기
 cd ~/robot_ws/src/coco_yolo_lab
 ls -R
 ```
@@ -295,21 +295,21 @@ ls -R
 
 ### 6-3. 추가 폴더·빈 파일 만들기
 ```bash
-# [무엇] 런치 파일과 파라미터 파일을 넣을 폴더 생성
+# 런치 파일과 파라미터 파일을 넣을 폴더 생성
 mkdir -p launch config
 
-# [무엇] 바깥쪽(패키지 폴더)에 설정·런치 빈 파일 생성 (touch = 빈 파일 만들기)
+# 바깥쪽(패키지 폴더)에 설정·런치 빈 파일 생성 (touch = 빈 파일 만들기)
 # [주의] config, launch 는 package.xml 과 같은 위치. 안쪽 파이썬 폴더에 만들면 setup.py가 못 찾음
 touch config/params.yaml launch/coco_yolo.launch.py
 
-# [무엇] 안쪽 파이썬 폴더에 노드 코드 빈 파일 3개 생성
+# 안쪽 파이썬 폴더에 노드 코드 빈 파일 3개 생성
 touch coco_yolo_lab/image_publisher.py coco_yolo_lab/yolo_detector.py coco_yolo_lab/decision_node.py
 
 # [확인] 위치가 맞는지
 ls ~/robot_ws/src/coco_yolo_lab
 # → config  coco_yolo_lab  launch  package.xml  resource  setup.cfg  setup.py  test
 
-# [무엇] VS Code로 워크스페이스 열기 (이후 파일 편집은 VS Code에서)
+# VS Code로 워크스페이스 열기 (이후 파일 편집은 VS Code에서)
 cd ~/robot_ws
 code .
 ```
@@ -728,17 +728,17 @@ def generate_launch_description():
 ## 11. 빌드
 
 ```bash
-# [무엇] 워크스페이스 최상위로 이동
+# 워크스페이스 최상위로 이동
 cd ~/robot_ws
 
-# [무엇] 이 패키지만 빌드
+# 이 패키지만 빌드
 #   --packages-select : 지정한 패키지만 빌드 (전체 빌드보다 빠름)
 #   --symlink-install : 파이썬 코드 수정 시 재빌드 없이 반영
 colcon build --symlink-install --packages-select coco_yolo_lab
 # [확인] Summary: 1 package finished
 
-# [무엇] 방금 빌드한 패키지를 현재 터미널에 등록
-# [왜]   이걸 안 하면 ros2 run 이 coco_yolo_lab 을 못 찾음 (터미널마다 필요, .bashrc에 넣어뒀으면 새 터미널은 자동)
+# 방금 빌드한 패키지를 현재 터미널에 등록
+# 이걸 안 하면 ros2 run 이 coco_yolo_lab 을 못 찾음 (터미널마다 필요, .bashrc에 넣어뒀으면 새 터미널은 자동)
 source install/setup.bash
 
 # [확인] 실행 파일 3개가 등록됐는지
@@ -784,7 +784,7 @@ ros2 run coco_yolo_lab image_publisher --ros-args -p fps:=1.0
 ## 13. 실행 2단계: 런치 파일로 한 번에
 
 ```bash
-# [무엇] 런치 파일로 노드 3개를 params.yaml 값으로 동시 실행
+# 런치 파일로 노드 3개를 params.yaml 값으로 동시 실행
 ros2 launch coco_yolo_lab coco_yolo.launch.py
 # [확인] 한 터미널에 [image_publisher-3] [yolo_detector-2] [decision_node-1] 로그가 섞여서 나옴
 ```
@@ -795,31 +795,31 @@ ros2 launch coco_yolo_lab coco_yolo.launch.py
 
 ```bash
 ros2 node list
-# [무엇] 실행 중인 노드 → /decision_node /image_publisher /yolo_detector
+# 실행 중인 노드 → /decision_node /image_publisher /yolo_detector
 
 ros2 topic list
-# [무엇] 토픽 목록 → /cmd_vel /detections /image_annotated /image_raw ...
+# 토픽 목록 → /cmd_vel /detections /image_annotated /image_raw ...
 
 ros2 topic hz /image_raw
-# [무엇] 토픽이 1초에 몇 번 오는지 → 약 1.0 (Ctrl+C로 종료)
+# 토픽이 1초에 몇 번 오는지 → 약 1.0 (Ctrl+C로 종료)
 
 ros2 topic echo /detections
-# [무엇] 감지 결과 원문 → data: '[{"class": "person", "conf": 0.87, "bbox": [...]}]'
+# 감지 결과 원문 → data: '[{"class": "person", "conf": 0.87, "bbox": [...]}]'
 
 ros2 topic echo /cmd_vel
-# [무엇] 로봇에 보내는 속도 명령 → linear: x: 0.0 (정지) 또는 0.2 (전진)
+# 로봇에 보내는 속도 명령 → linear: x: 0.0 (정지) 또는 0.2 (전진)
 
 ros2 param get /decision_node target_class
-# [무엇] 현재 파라미터 값 확인 → String value is: person
+# 현재 파라미터 값 확인 → String value is: person
 ```
 ```bash
-# [무엇] 박스 그린 사진을 화면에 띄우기
-# [왜]   YOLO가 실제로 뭘 찾았는지 눈으로 확인
+# 박스 그린 사진을 화면에 띄우기
+# YOLO가 실제로 뭘 찾았는지 눈으로 확인
 ros2 run rqt_image_view rqt_image_view /image_annotated
 ```
 ```bash
-# [무엇] 노드와 토픽 연결 관계를 그래프로 보기
-# [왜]   0번에서 그린 구조가 실제로 그렇게 연결됐는지 확인
+# 노드와 토픽 연결 관계를 그래프로 보기
+# 0번에서 그린 구조가 실제로 그렇게 연결됐는지 확인
 rqt_graph
 ```
 - 확인 안 됨: rqt 창은 Windows 11의 WSLg가 있어야 뜸. 안 뜨면 `ros2 topic echo`로 확인

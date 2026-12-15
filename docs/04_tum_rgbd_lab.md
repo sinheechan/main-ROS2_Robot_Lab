@@ -67,11 +67,11 @@ rgbd_publisher ──/camera/color/image_raw──▶ yolo_detector ──/detec
 ## 2. 설치 스크립트 실행
 
 ```bash
-# [무엇] 저장소 받기 (이미 있으면 git -C ~/main-ROS2_Robot_Lab pull)
+# 저장소 받기 (이미 있으면 git -C ~/main-ROS2_Robot_Lab pull)
 git clone https://github.com/sinheechan/main-ROS2_Robot_Lab.git ~/main-ROS2_Robot_Lab
 
-# [무엇] 데이터셋 다운로드(약 0.54GB)·검증·압축 해제 + 패키지를 ~/robot_ws/src 로 복사
-# [왜]   폴더·파일을 손으로 옮기다 생기는 위치 실수를 막기 위해 자동화
+# 데이터셋 다운로드(약 0.54GB)·검증·압축 해제 + 패키지를 ~/robot_ws/src 로 복사
+# 폴더·파일을 손으로 옮기다 생기는 위치 실수를 막기 위해 자동화
 bash ~/main-ROS2_Robot_Lab/scripts/setup_tum_lab.sh
 # [확인] 마지막에 "완료 → cd ~/robot_ws && colcon build ..." 가 나오면 성공
 ```
